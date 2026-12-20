@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APPNAME · APPLABEL</title><meta name="description" content="APPINTRO"><style>STYLEHERE</style>
+<header><nav><a id="brand" href="#" aria-label="首页"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="10" fill="var(--ink)"/><path d="M7 12 16 7 25 12 16 17Z M7 17 16 22 25 17 M7 22 16 27 25 22" stroke="white" stroke-width="1.8" stroke-linejoin="round"/></svg>APPNAME</a>
+<a href="#story">需求与验证</a><a href="#guide" id="guideBtn">使用范围</a><a href="https://github.com/goodmore/APPID" target="_blank" rel="noopener">GitHub ↗</a><a id="other" href="OTHERURL">OTHERLABEL ↗</a></nav></header>
+<main>
+<section id="hero"><div><div class="eyebrow"><i></i> APPLABEL　/　规则驱动 Agent</div><h1>QUESTION<br><em>EMPHASIS</em></h1><p>APPINTRO</p></div><div id="figure" aria-label="示例数据"></div></section>
+<section id="session" hidden><div class="row"><b>APPLABEL</b><span class="muted" id="ref"></span><div class="spacer"></div><button id="export">导出</button><button id="leave">结束任务</button></div><div id="versions"></div><div id="output"></div></section>
+<section id="box"><label for="draft" id="label">提交材料</label><textarea id="draft" maxlength="20000" rows="3" placeholder="PROMPT"></textarea><div class="row">
+<input id="file" type="file" accept=".txt,.md,.csv,.tsv" hidden><button id="attach" title="导入 UTF-8 文本"><span>＋</span> 导入文本</button><button id="help">格式说明</button><div class="spacer"></div><button id="reset" hidden>取消编辑</button><button id="clear" hidden>清空</button><button id="send" class="primary">SUBMIT ↑</button></div></section>
+<div id="status" role="status"></div>
+<div id="privacy"><span>仅使用你提供的材料，请先脱敏</span><label><input type="checkbox" id="local" checked> 仅在本机处理</label></div>
+<div id="samples"><span>试试示例</span></div>
+<section id="story"><div class="eyebrow">01　/　需求与验证</div><h2>为什么做这个工具？</h2><p>WHY</p><div id="stats"></div><h3>处理路径</h3><p>METHOD</p><h3>这些数字还不能回答什么？</h3><p>LIMIT</p></section>
+<section id="guide"><div class="eyebrow">02　/　使用范围</div><h2>可以交给它什么？</h2><p>SCOPE</p><h3>输入约定</h3><p>HOW</p><p>支持导入 UTF-8 的 TXT、MD、CSV、TSV 纯文本，单文件最多 80 KB。每个任务最多 20 轮、40 个版本、200 行、2 万字符，单行最多 2000 字符。</p>
+<details><summary>查看规则与示例</summary><div id="rules"></div><pre id="example"></pre></details>
+<h3>数据与退出</h3><p>默认在本机计算。取消勾选后，每次会将当前任务的全部文本发往本站接口重新计算，应用不建档。不要上传个人信息、未公开报告或商业机密。可随时停止请求，已经发送的材料无法撤回。结束任务会清空当前页面的记录，已导出的文件仍由你保管。刷新或离开页面后无法恢复进度。</p></section>
+<footer><a href="OTHERURL">OTHERLABEL ↗</a>APPNAME　 /　 APPLABEL<a href="#">回到顶部 ↑</a></footer>
+</main><dialog><h3 id="dt"></h3><p id="desc"></p><div id="actions"></div></dialog>
+<script>SCRIPTHERE</script></html>

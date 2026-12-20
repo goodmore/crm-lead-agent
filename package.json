@@ -1,0 +1,1 @@
+{"name":"crm-lead-agent","private":true,"type":"module","scripts":{"dev":"node build.mjs && node server.mjs","test":"node --test test.mjs","build":"node build.mjs","start":"node build.mjs && node server.mjs"}}

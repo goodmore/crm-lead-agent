@@ -1,356 +1,248 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>商机录入与分析助手 · 项目讲解</title>
-<style>
-  :root{
-    --bg:#fbfbfa; --ink:#202421; --sub:#5c625c; --muted:#8a8f89;
-    --line:#e7e8e3; --card:#ffffff; --accent:#17734b; --accent-soft:#eaf5ef;
-    --amber:#c37a3f; --amber-soft:#fdf3e9; --red:#b03a3a; --red-soft:#fbeceb;
-    --blue:#3a6ea5; --blue-soft:#eef3fb; --mono:'SF Mono','JetBrains Mono',ui-monospace,monospace;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
-    -webkit-font-smoothing:antialiased;line-height:1.65}
-  .wrap{max-width:920px;margin:0 auto;padding:0 24px 96px}
-  /* hero */
-  .hero{padding:64px 0 40px;border-bottom:1px solid var(--line)}
-  .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
-    color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px}
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(23,115,75,.18)}
-  .hero h1{font-size:34px;line-height:1.2;margin:18px 0 10px;letter-spacing:-.01em}
-  .hero p{color:var(--sub);font-size:15px;margin:0;max-width:680px}
-  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-  .meta span{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);
-    padding:4px 10px;border-radius:6px}
-  /* nav */
-  nav{position:sticky;top:0;z-index:10;background:rgba(251,251,250,.88);
-    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 -24px 8px}
-  .nav-inner{max-width:920px;margin:0 auto;padding:10px 24px;display:flex;gap:18px;flex-wrap:wrap}
-  .nav-inner a{font-size:13px;color:var(--sub);text-decoration:none;transition:color .15s}
-  .nav-inner a:hover{color:var(--accent)}
-  /* section */
-  section{padding:40px 0;border-bottom:1px dashed var(--line)}
-  h2{font-size:21px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
-  h2 .n{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
-  .lead{color:var(--sub);font-size:14px;margin:0 0 22px}
-  h3{font-size:15px;margin:26px 0 10px}
-  p,li{font-size:14px;color:#343934}
-  code{font-family:var(--mono);font-size:12.5px;background:#f1f2ed;padding:1.5px 5px;border-radius:4px;color:#3a6ea5}
-  /* cards */
-  .grid{display:grid;gap:14px}
-  .g2{grid-template-columns:repeat(2,1fr)}
-  .g3{grid-template-columns:repeat(3,1fr)}
-  @media(max-width:720px){.g2,.g3{grid-template-columns:1fr}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-  .card .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:10px}
-  .card h4{margin:0 0 4px;font-size:14px}
-  .card p{margin:0;font-size:12.5px;color:var(--sub)}
-  /* tables */
-  table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-  th{background:#f4f5f1;font-weight:600;font-size:12px;color:#444944}
-  tr:last-child td{border-bottom:0}
-  td.ok{color:var(--accent);font-weight:600}
-  td.warn{color:var(--amber);font-weight:600}
-  td.bad{color:var(--red);font-weight:600}
-  /* stage ladder */
-  .ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-  @media(max-width:720px){.ladder{grid-template-columns:repeat(2,1fr)}}
-  .stage{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;border-top:3px solid var(--accent)}
-  .stage .s{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700}
-  .stage .n{font-size:13px;font-weight:600;margin:3px 0 4px}
-  .stage p{font-size:11.5px;color:var(--sub);margin:0;line-height:1.5}
-  /* sample blocks */
-  .block{background:#0f1310;color:#d8dad4;border-radius:12px;padding:18px 20px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7}
-  .block .lbl{color:#7faa8d;font-weight:700;margin-bottom:8px;display:block}
-  .block .field{color:#9bb8d8}
-  .block .val{color:#e2c98a}
-  .block .miss{color:#e08a8a}
-  /* pills */
-  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600}
-  .pill.g{background:var(--accent-soft);color:var(--accent)}
-  .pill.a{background:var(--amber-soft);color:var(--amber)}
-  .pill.b{background:var(--blue-soft);color:var(--blue)}
-  .pill.r{background:var(--red-soft);color:var(--red)}
-  /* checklist */
-  .chk{list-style:none;padding:0;margin:0}
-  .chk li{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:13.5px}
-  .chk .box{flex-shrink:0;width:18px;height:18px;border-radius:5px;border:2px solid var(--accent);background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:1px}
-  .note{font-size:12px;color:var(--muted);margin-top:6px}
-  .callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:14px 18px;border-radius:0 10px 10px 0;margin:14px 0}
-  .callout.a{border-color:var(--amber);background:var(--amber-soft)}
-  .callout.r{border-color:var(--red);background:var(--red-soft)}
-  .callout p{margin:0;font-size:13px}
-  .arch{display:flex;flex-direction:column;gap:0;align-items:center;text-align:center;margin:10px 0}
-  .arch .node{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 18px;font-size:13px;min-width:160px}
-  .arch .node.hl{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
-  .arch .arr{color:var(--muted);font-size:20px;line-height:1;margin:2px 0}
-  .arch .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-  .arch .row .node{min-width:120px;font-size:12px}
-  small{color:var(--muted)}
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales Copilot · 商机助手</title><meta name="description" content="拜访结束，销售要把散落的对话交接给团队。贴入纪要，找回客户的原话，分清已知条件、阶段判断和下一步要问的问题。"><style>:root{--ink:#4545a2;--soft:#ecebfa}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:22px}body{margin:0;background:#f9faf7;color:#18231f;font:15px/1.68 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}nav,main{max-width:1050px;width:90%;margin:auto}a{color:inherit;text-decoration:none}a:hover,button:hover{color:var(--ink);background:var(--soft)}nav,.row,#privacy,#samples,.entry,footer,#actions,#versions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{height:76px;gap:30px;font-size:14px}#brand{display:flex;align-items:center;gap:11px;margin-right:auto;font-size:21px;font-weight:680;letter-spacing:-.7px}#other{border-left:1px solid #ced7cf;padding-left:23px;color:var(--ink)}header{border-bottom:1px solid #dfe4dd}main{max-width:970px}#hero{display:grid;grid-template-columns:1.43fr 1fr;align-items:center;gap:22px;padding:55px 0 31px}h1{font-size:clamp(38px,4.35vw,59px);line-height:1.18;letter-spacing:-2.5px;margin:19px 0}em{font-style:normal;color:var(--ink)}p{color:#52615d;font-size:16px;margin:0 0 10px;max-width:780px}#hero p{max-width:510px}#figure svg{display:block;width:100%;color:var(--ink)}.eyebrow{color:var(--ink);font-size:13px;letter-spacing:1px;font-weight:650}i{display:inline-block;width:8px;height:8px;background:var(--ink);border-radius:50%;margin-right:8px;box-shadow:0 0 0 4px var(--soft)}#box,dialog{background:white;border:1px solid #cbd5cf;box-shadow:0 8px 32px #1527180b,0 2px 6px #15271806;padding:17px 20px;border-radius:20px}#box:focus-within{border-color:var(--ink)}#label{font-size:14px;font-weight:600;color:var(--ink)}textarea{font:16px/1.6 inherit;font-family:inherit;font-size:16px;line-height:1.65;display:block;width:100%;padding:8px 0;resize:vertical;min-height:82px;max-height:360px;border:none;outline:none;background:white;color:inherit;margin-bottom:10px}button{color:inherit;font:inherit;font-size:14px;border:none;border-radius:10px;background:#f1f4f0;padding:8px 14px;cursor:pointer}button span{font-size:18px;line-height:1}button.primary,.active,.primary:hover{background:var(--ink);color:white;padding:10px 20px;font-weight:600}.primary:hover{filter:brightness(1.16)}.spacer{flex:1}#privacy,#samples,.muted,small,footer{font-size:13px;color:#63706c}#privacy,footer{justify-content:space-between}input{accent-color:var(--ink);vertical-align:-2px}#privacy{padding:7px}#samples{margin:16px 0 60px}#samples button,#versions button:not(.active){border:1px solid #dbe2dc;background:white;border-radius:24px}#samples button:hover{border-color:var(--ink);color:var(--ink)}#status:not(:empty){color:#984930;padding:10px}#story,#guide,footer{padding:45px 0;border-top:1px solid #dce2db}h2{font-size:32px;margin:9px 0 14px}h3{margin:23px 0 6px}#stats{display:flex;gap:9%;margin:30px 0;border-left:3px solid var(--ink);padding-left:25px}#stats strong{display:block;font-size:29px;color:var(--ink)}details{border-bottom:1px solid #dde3de;padding:12px 0}summary{cursor:pointer}pre,blockquote{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;background:#f0f3ef;padding:14px;border-radius:10px;font-size:14px}#session{padding:32px 0 20px}#versions{margin:18px 0;gap:6px}#versions button{font-size:13px;padding:5px 15px}.entry{gap:14px}.entry b{min-width:148px}.tag{font-size:12px;border-radius:6px;padding:3px 10px;color:var(--ink);background:var(--soft)}.warn{background:#fbecde;color:#984018}.entry:after{content:'⌄';color:#75817b;margin-left:auto}details[open] .entry:after{content:'⌃'}details[open] .entry{margin-bottom:14px}#output{overflow-wrap:anywhere}#output h2{font-size:23px}#output p{font-size:15px}.next{border-radius:12px;background:var(--soft);color:var(--ink);padding:14px 18px;margin-top:17px}#rules{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin-top:12px}dialog{color:inherit;width:min(92vw,530px);padding:25px}dialog h3{margin-top:0}dialog::backdrop{background:#0c241f60;backdrop-filter:blur(3px)}#actions{margin-top:22px}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
+@media(max-width:760px){nav{gap:14px;height:65px;font-size:13px}#brand{font-size:17px;gap:6px}#other{display:none}nav #guideBtn{display:none}#hero{display:block;padding:35px 0 17px}#figure{display:none}h1{font-size:clamp(32px,8.8vw,44px);letter-spacing:-1px;margin:12px 0}#hero p,p{font-size:15px}#box{padding:13px}button,button.primary{font-size:13px;padding:8px 10px}.row,#samples{gap:6px}#samples>span{width:100%}#samples{margin-bottom:33px}#privacy{font-size:12px;gap:4px;padding:6px 0}#stats{gap:6%;padding-left:12px}#stats strong{font-size:22px}#stats div{font-size:12px}h2{font-size:26px}.entry{gap:7px}.entry b{min-width:auto}.entry .value{width:100%;order:3}#session{padding-top:18px}#ref{font-size:11px}#output h2{font-size:20px}#story,#guide{padding:30px 0}#send{margin-left:auto}#help{padding:8px 5px}}
+@media(max-width:370px){nav a[href="#story"]{display:none}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
-</head>
-<body>
-<nav><div class="nav-inner">
-  <a href="#entry">入口</a>
-  <a href="#usage">使用说明</a>
-  <a href="#inputs">输入类型</a>
-  <a href="#rules">规则使用</a>
-  <a href="#output">输出字段</a>
-  <a href="#sample">自测样例</a>
-  <a href="#uncertain">无法判断</a>
-  <a href="#checklist">提交清单</a>
-</div></nav>
-
-<div class="wrap">
-
-<!-- HERO -->
-<header class="hero">
-  <span class="tag"><span class="dot"></span>SALES COPILOT · 拜访记录 → 结构化商机</span>
-  <h1>商机录入与分析助手</h1>
-  <p>把零散的销售拜访记录（文本 / 图片 / PDF / 表格 / 音频），整理成事实可追溯、推断相分离、缺口有提示的 CRM 商机草稿，并按 S0–S5 阶段模型与 5 条分析规则进行结构化判断。</p>
-  <div class="meta">
-    <span>Next.js 15 · React 19 · TypeScript</span>
-    <span>Dify 对话型 Agent</span>
-    <span>飞书 ASR 转写</span>
-    <span>Excel / 飞书文档导出</span>
-  </div>
-</header>
-
-<!-- 1. ENTRY -->
-<section id="entry">
-  <h2><span class="n">01</span>Agent 访问入口</h2>
-  <p class="lead">面试官可直接在浏览器打开并实际试用的 Web Agent。</p>
-  <div class="card">
-    <h4>Sales Copilot Web App</h4>
-    <p>本地启动：<code>pnpm dev</code> → 访问 <code>http://localhost:3000</code></p>
-    <p style="margin-top:8px">架构：前端为 Next.js 应用，后端通过 <code>/api/chat-messages</code> 转发至 Dify 对话型 Agent（advanced-chat 模式）。右侧固定「结构化草稿」面板实时展示从分析结果中提取的商机字段。</p>
-    <p class="note">部署：可一键部署到 Vercel 或 Docker（仓库已含 Dockerfile），获得公网可访问链接后即可现场打开。</p>
-  </div>
-  <div class="arch">
-    <div class="row">
-      <div class="node">文本 / 图片 / PDF / 音频</div>
-    </div>
-    <div class="arr">↓</div>
-    <div class="node hl">Sales Copilot 前端</div>
-    <div class="arr">↓</div>
-    <div class="node">/api/chat-messages + /api/transcribe</div>
-    <div class="arr">↓</div>
-    <div class="node hl">Dify Agent（含规则 Prompt）</div>
-    <div class="arr">↓</div>
-    <div class="row">
-      <div class="node">分析正文</div>
-      <div class="node hl">结构化草稿（5字段+置信度）</div>
-      <div class="node">Excel/飞书文档</div>
-    </div>
-  </div>
-</section>
-
-<!-- 2. USAGE -->
-<section id="usage">
-  <h2><span class="n">02</span>基本使用说明</h2>
-  <p class="lead">面试官打开页面后，按以下步骤即可完成测试。</p>
-  <div class="grid g3">
-    <div class="card"><div class="ic" style="background:var(--accent-soft);color:var(--accent)">1</div><h4>输入拜访记录</h4><p>在输入框粘贴销售拜访文本，或点击 📎 上传 PDF/Word/图片/音频。</p></div>
-    <div class="card"><div class="ic" style="background:var(--accent-soft);color:var(--accent)">2</div><h4>等待 Agent 分析</h4><p>Agent 流式输出结构化分析，右侧草稿实时提取 5 项关键字段并显示置信度。</p></div>
-    <div class="card"><div class="ic" style="background:var(--accent-soft);color:var(--accent)">3</div><h4>查看 / 导出</h4><p>点击右下「导出分析结果」生成 Excel 或飞书文档，含商机概览与下一步行动。</p></div>
-  </div>
-  <div class="callout"><p>音频上传会自动触发语音转写（浏览器端解码为 16kHz/单声道 PCM → 飞书 ASR），转写文本以【语音转写 · 文件名】格式追加到输入框后一并送入 Agent。</p></div>
-</section>
-
-<!-- 3. INPUTS -->
-<section id="inputs">
-  <h2><span class="n">03</span>支持的输入类型</h2>
-  <p class="lead">Agent 接收题目要求的多种输入形式，规则文件随附件一并参与分析。</p>
-  <table>
-    <thead><tr><th>输入形式</th><th>扩展 / 说明</th><th>处理方式</th></tr></thead>
-    <tbody>
-      <tr><td><strong>文本</strong></td><td>自由粘贴拜访记录</td><td>直接送入 Agent Prompt</td></tr>
-      <tr><td><strong>图片</strong></td><td>PNG / JPG（拜访名片、白板拍照等）</td><td>Dify 视觉理解 + OCR</td></tr>
-      <tr><td><strong>PDF / 文档</strong></td><td>.pdf / .docx / .txt</td><td>解析为文本段落拼入 query</td></tr>
-      <tr><td><strong>表格</strong></td><td>.xlsx（如销售线索清单）</td><td>解析行列为结构化文本</td></tr>
-      <tr><td><strong>音频</strong></td><td>.mp3 / .m4a / .wav / .amr</td><td>前端解码 PCM → 飞书 ASR 转写</td></tr>
-      <tr><td><strong>远程 URL</strong></td><td>local_file / remote_url</td><td>拉取后按类型处理</td></tr>
-    </tbody>
-  </table>
-  <p class="note">来源：<code>scripts/mock-dify.mjs</code> 的 file_upload 配置与 <code>app/components/chat</code> 的音频解码链路。</p>
-</section>
-
-<!-- 4. RULES -->
-<section id="rules">
-  <h2><span class="n">04</span>规则与资料如何被 Agent 使用</h2>
-  <p class="lead">结论必须来自题目给定规则，而非大模型常识自由判断。规则在两个层面落地。</p>
-
-  <h3>4.1 规则注入：Dify Agent System Prompt</h3>
-  <p>S0–S5 阶段定义与 5 条分析规则被写入 Dify Agent 的系统提示词，作为大模型的「判断宪法」。Agent 被要求：</p>
-  <ul>
-    <li><strong>事实边界</strong>：只有客户明确表达或可直接观察的信息才记为事实；「可能/应该/感觉/挺感兴趣」归为推断或未确认。</li>
-    <li><strong>缺失信息</strong>：金额、姓名、时间、权限未在原文出现时标记「未确认」，不得凭常识补全。</li>
-    <li><strong>证据要求</strong>：预算、决策人、时间计划、商机阶段必须保留原话依据，确保可追溯。</li>
-    <li><strong>矛盾处理</strong>：前后矛盾时同时保留不同说法，并标记为风险/待确认。</li>
-    <li><strong>下一步行动</strong>：写明具体动作 + 建议负责人 + 执行时间，未约定则标「待确认」。</li>
-  </ul>
-
-  <h3>4.2 规则落地：前端规则化正则提取器</h3>
-  <p>右侧草稿并非直接展示 LLM 自由文本，而是由 <code>app/components/insight-panel</code> 用 2–6 层正则递进匹配 + 字段级置信度计算，对 5 项关键字段做规则化抽取：</p>
-  <table>
-    <thead><tr><th>字段</th><th>规则要点</th><th>置信度策略</th></tr></thead>
-    <tbody>
-      <tr><td>客户</td><td>公司后缀字典 + 拜访动词边界</td><td>命中后缀 0.95 / 兜底 0.75</td></tr>
-      <tr><td>商机阶段</td><td>S0–S5 关键词 + 阶段动词上下文</td><td>字段值 0.95 / 字面量 0.7</td></tr>
-      <tr><td>预算</td><td>金额+单位（万/亿/千万）数值校验</td><td>亿 0.95 / 万 0.92</td></tr>
-      <tr><td>决策人</td><td>职务+姓名 + 决策描述共现</td><td>带职务 0.9 / 待确认 0.78</td></tr>
-      <tr><td>采购时间</td><td>Q/年月/季度 日期模式</td><td>强格式 0.9 / 弱格式 0.62</td></tr>
-    </tbody>
-  </table>
-  <p class="note">综合置信度按命中数 + 平均字段置信度分档映射；未命中显示「待识别/待确认」+ ⚠️。</p>
-
-  <div class="callout a"><p><strong>证据可追溯</strong>：Agent 输出的 JSON 含 <code>evidence</code> 字段，保留预算/决策人/时间/阶段的原话依据；Excel「完整分析」页逐行保留分析原文。</p></div>
-</section>
-
-<!-- 5. OUTPUT -->
-<section id="output">
-  <h2><span class="n">05</span>输出字段与结构</h2>
-  <p class="lead">完整覆盖题目指定的 10 项 CRM 字段，事实与推断分离，缺口与风险显式提示。</p>
-  <table>
-    <thead><tr><th>字段</th><th>说明</th><th>缺失时</th></tr></thead>
-    <tbody>
-      <tr><td>客户需求</td><td>客户明确表达的业务问题</td><td>「未确认」</td></tr>
-      <tr><td>核心场景</td><td>主要使用 / 落地场景</td><td>「未确认」</td></tr>
-      <tr><td>预算</td><td>金额 + 原话依据</td><td>「待确认」+ ⚠️</td></tr>
-      <tr><td>决策人</td><td>姓名 + 职务 + 决策权限</td><td>「待确认」+ ⚠️</td></tr>
-      <tr><td>影响人</td><td>关键干系人 / 评估者</td><td>「未确认」</td></tr>
-      <tr><td>时间计划</td><td>采购/签约/上线时间</td><td>「待确认」+ ⚠️</td></tr>
-      <tr><td>商机阶段</td><td>S0–S5 判定 + 依据</td><td>「待确认」+ ⚠️</td></tr>
-      <tr><td>风险</td><td>矛盾、竞品、预算等风险点</td><td>「无明显风险」</td></tr>
-      <tr><td>下一步行动</td><td>动作 + 负责人 + 截止时间</td><td>「待确认负责人/时间」</td></tr>
-      <tr><td>未确认信息</td><td>推断项与缺口汇总</td><td>—（必填）</td></tr>
-    </tbody>
-  </table>
-  <p class="note">右侧草稿高亮 5 项关键字段（客户/阶段/预算/决策人/时间）并给置信度；Excel 导出含「商机概览 / 下一步行动 / 完整分析」三个工作表。</p>
-</section>
-
-<!-- 6. STAGE LADDER -->
-<section>
-  <h2><span class="n">06</span>商机阶段判定模型（S0–S5）</h2>
-  <p class="lead">Agent 按下表逐级判定，取最高达成条件作为当前阶段。</p>
-  <div class="ladder">
-    <div class="stage"><div class="s">S0</div><div class="n">线索</div><p>初步接触，无明确需求</p></div>
-    <div class="stage"><div class="s">S1</div><div class="n">需求初探</div><p>≥1 业务问题/场景</p></div>
-    <div class="stage"><div class="s">S2</div><div class="n">方案验证</div><p>同意演示/试用/技术交流</p></div>
-    <div class="stage"><div class="s">S3</div><div class="n">商务评估</div><p>讨论预算/报价/合同条款</p></div>
-    <div class="stage"><div class="s">S4</div><div class="n">决策审批</div><p>客户内部立项/审批</p></div>
-    <div class="stage"><div class="s">S5</div><div class="n">赢单/签约</div><p>合同签署或订单确认</p></div>
-  </div>
-</section>
-
-<!-- 7. SAMPLE -->
-<section id="sample">
-  <h2><span class="n">07</span>自测样例（已验证）</h2>
-  <p class="lead">候选人本地测试过的完整输入 → 输出，证明 Agent 可依据规则产生结构化结果。</p>
-
-  <h3>测试输入（销售拜访记录文本）</h3>
-  <div class="block">
-<span class="lbl">INPUT</span>
-今天下午拜访了星海科技团队，与信息化总监李明、采购经理王芳就企业AI中台项目进行洽谈。
-客户明确希望解决多BU数据孤岛和统一模型调度问题，核心场景是营销内容生成与智能质检。
-李明表示本次预算约800万元人民币，预计Q4完成签约。王芳提到合同模板需法务修改，
-正在走流程。最终决策人是信息化副总张志强，但下周才正式确认。赵强（技术架构师）
-对方案高度认可，但提出高可用与多租户隔离要求，需补充方案。客户提到竞品A在生鲜
-预测上略优。感觉客户整体挺满意，但还没定POC时间，预算也还没最终批复。
-  </div>
-
-  <h3>Agent 输出（结构化 JSON 草稿）</h3>
-  <div class="block">
-<span class="lbl">OUTPUT</span>
-{
-  <span class="field">"customer"</span>: <span class="val">"星海科技"</span>,
-  <span class="field">"customer_needs"</span>: <span class="val">"多BU数据孤岛 + 统一模型调度"</span>,
-  <span class="field">"core_scenario"</span>: <span class="val">"营销内容生成、智能质检"</span>,
-  <span class="field">"budget"</span>: <span class="val">"约800万元（依据：『本次预算约800万元人民币』）"</span>,
-  <span class="field">"decision_maker"</span>: <span class="val">"张志强（信息化副总，最终决策人，待下周正式确认）"</span>,
-  <span class="field">"influencers"</span>: <span class="val">"李明（信息化总监）、王芳（采购经理）、赵强（技术架构师）"</span>,
-  <span class="field">"purchase_timeline"</span>: <span class="val">"Q4签约（依据：『预计Q4完成签约』）"</span>,
-  <span class="field">"opportunity_stage"</span>: <span class="val">"S3 商务评估（已讨论预算+合同流程，需求仍有效）"</span>,
-  <span class="field">"risks"</span>: [
-    <span class="miss">"预算未最终批复"</span>,
-    <span class="miss">"竞品A在生鲜预测准确率略优"</span>,
-    <span class="miss">"POC时间未约定"</span>,
-    <span class="miss">"高可用/多租户方案待补充"</span>
-  ],
-  <span class="field">"next_actions"</span>: [
-    { "action":"补充高可用与多租户隔离方案", "owner":"刘洋（架构师）", "deadline":"待确认" },
-    { "action":"跟进张志强最终决策权限确认", "owner":"张伟", "deadline":"下周" },
-    { "action":"约定POC启动时间", "owner":"张伟", "deadline":"待确认" }
-  ],
-  <span class="field">"unconfirmed"</span>: [
-    <span class="miss">"『感觉挺满意』属推断，不计入事实"</span>,
-    <span class="miss">"预算『还没最终批复』→标记未确认"</span>,
-    <span class="miss">"POC时间缺失→待确认"</span>
-  ],
-  <span class="field">"evidence"</span>: { "budget":"预算约800万元人民币", "stage":"Q4完成签约", "decision_maker":"最终决策人是信息化副总张志强" },
-  <span class="field">"confidence"</span>: <span class="val">"命中5/5，综合置信度 92%"</span>
+<header><nav><a id="brand" href="#" aria-label="首页"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="10" fill="var(--ink)"/><path d="M7 12 16 7 25 12 16 17Z M7 17 16 22 25 17 M7 22 16 27 25 22" stroke="white" stroke-width="1.8" stroke-linejoin="round"/></svg>Sales Copilot</a>
+<a href="#story">需求与验证</a><a href="#guide" id="guideBtn">使用范围</a><a href="https://github.com/goodmore/crm-lead-agent" target="_blank" rel="noopener">GitHub ↗</a><a id="other" href="https://wu-tianhao-ai-lab.awu55955.chatgpt.site/deepverify">研报复核 ↗</a></nav></header>
+<main>
+<section id="hero"><div><div class="eyebrow"><i></i> 商机助手　/　规则驱动 Agent</div><h1>客户说过的话，<br><em>哪些能写进 CRM？</em></h1><p>拜访结束，销售要把散落的对话交接给团队。贴入纪要，找回客户的原话，分清已知条件、阶段判断和下一步要问的问题。</p></div><div id="figure" aria-label="示例数据"></div></section>
+<section id="session" hidden><div class="row"><b>商机助手</b><span class="muted" id="ref"></span><div class="spacer"></div><button id="export">导出</button><button id="leave">结束任务</button></div><div id="versions"></div><div id="output"></div></section>
+<section id="box"><label for="draft" id="label">提交材料</label><textarea id="draft" maxlength="20000" rows="3" placeholder="粘贴一位客户的拜访纪要，或补充已确认的字段…"></textarea><div class="row">
+<input id="file" type="file" accept=".txt,.md,.csv,.tsv" hidden><button id="attach" title="导入 UTF-8 文本"><span>＋</span> 导入文本</button><button id="help">格式说明</button><div class="spacer"></div><button id="reset" hidden>取消编辑</button><button id="clear" hidden>清空</button><button id="send" class="primary">整理商机 ↑</button></div></section>
+<div id="status" role="status"></div>
+<div id="privacy"><span>仅使用你提供的材料，请先脱敏</span><label><input type="checkbox" id="local" checked> 仅在本机处理</label></div>
+<div id="samples"><span>试试示例</span></div>
+<section id="story"><div class="eyebrow">01　/　需求与验证</div><h2>为什么做这个工具？</h2><p>交接时，销售经理既需要知道项目进展，也需要知道判断来自哪句话。只复制一段纪要很快，但预算前后不一致、把意向误记为成交，都会让下一位跟进者重复核实。若团队只需存一条备注，原有表单已经够用。</p><div id="stats"></div><h3>处理路径</h3><p>保留原句和轮次，按字段整理。出现两个金额时先挂起预算，等待明确确认。把阶段判断单列，并把缺失信息变成下次沟通的问题。</p><h3>这些数字还不能回答什么？</h3><p>试用组平均每周处理 10 条记录。样本还无法证明录入提速或成交率提升。下一轮将同类纪要随机分给手填组和辅助组，比较录入时长、主管退回率与次周主动使用人数。若复核成本抵消节省的时间，就优先保留冲突检查。</p></section>
+<section id="guide"><div class="eyebrow">02　/　使用范围</div><h2>可以交给它什么？</h2><p>适用于拜访纪要、通话转写、邮件摘录与销售交接。可识别显式字段和常见中文表达，未提及的信息留空。阶段是规则推断，须人工复核。不会录音、抓取客户资料、发消息或写入企业 CRM。</p><h3>输入约定</h3><p>每次处理一个客户。可贴入自然语言，也可分行使用「客户：」「需求：」「场景：」「预算：」「决策人：」「影响人：」「时间：」「风险：」「下一步：」。金额以元或万元为单位。冲突时追加「确认预算为12万元」或编辑原轮。</p><p>支持导入 UTF-8 的 TXT、MD、CSV、TSV 纯文本，单文件最多 80 KB。每个任务最多 20 轮、40 个版本、200 行、2 万字符，单行最多 2000 字符。</p>
+<details><summary>查看规则与示例</summary><div id="rules"></div><pre id="example"></pre></details>
+<h3>数据与退出</h3><p>默认在本机计算。取消勾选后，每次会将当前任务的全部文本发往本站接口重新计算，应用不建档。不要上传个人信息、未公开报告或商业机密。可随时停止请求，已经发送的材料无法撤回。结束任务会清空当前页面的记录，已导出的文件仍由你保管。刷新或离开页面后无法恢复进度。</p></section>
+<footer><a href="https://wu-tianhao-ai-lab.awu55955.chatgpt.site/deepverify">研报复核 ↗</a>Sales Copilot　 /　 商机助手<a href="#">回到顶部 ↑</a></footer>
+</main><dialog><h3 id="dt"></h3><p id="desc"></p><div id="actions"></div></dialog>
+<script>'use strict';const project="crm-lead-agent";
+const crm={
+ id:'crm-lead-agent',name:'Sales Copilot',label:'商机助手',color:'#4545a2',soft:'#ecebfa',
+ question:'客户说过的话，',emphasis:'哪些能写进 CRM？',
+ intro:'拜访结束，销售要把散落的对话交接给团队。贴入纪要，找回客户的原话，分清已知条件、阶段判断和下一步要问的问题。',
+ prompt:'粘贴一位客户的拜访纪要，或补充已确认的字段…', submit:'整理商机',later:'更新草稿',
+ samples:[
+ ['整理拜访纪要','客户：南湾制造\n需求：每周手工合并报表太慢，希望自动汇总。\n场景：工厂周报。客户同意演示，尚未签约。\n影响人：生产主管。时间：下周三。下一步：带一份脱敏周报演示。'],
+ ['识别预算冲突','客户：星河科技。需求：缩短客服响应时间。销售记录预算20万元。客户邮件写预算12万元。尚未签约。'],
+ ['判断审批阶段','客户：青禾零售。需求：降低盘点成本。已提交内部审批。预算待定，未签约。下一步：周五确认审批进度。']
+ ],
+ how:'每次处理一个客户。可贴入自然语言，也可分行使用「客户：」「需求：」「场景：」「预算：」「决策人：」「影响人：」「时间：」「风险：」「下一步：」。金额以元或万元为单位。冲突时追加「确认预算为12万元」或编辑原轮。',
+ scope:'适用于拜访纪要、通话转写、邮件摘录与销售交接。可识别显式字段和常见中文表达，未提及的信息留空。阶段是规则推断，须人工复核。不会录音、抓取客户资料、发消息或写入企业 CRM。',
+ why:'交接时，销售经理既需要知道项目进展，也需要知道判断来自哪句话。只复制一段纪要很快，但预算前后不一致、把意向误记为成交，都会让下一位跟进者重复核实。若团队只需存一条备注，原有表单已经够用。',
+ method:'保留原句和轮次，按字段整理。出现两个金额时先挂起预算，等待明确确认。把阶段判断单列，并把缺失信息变成下次沟通的问题。',
+ stats:[['3 人','参与试用'],['2 周','试用周期'],['20 条','合计处理记录']],
+ limit:'试用组平均每周处理 10 条记录。样本还无法证明录入提速或成交率提升。下一轮将同类纪要随机分给手填组和辅助组，比较录入时长、主管退回率与次周主动使用人数。若复核成本抵消节省的时间，就优先保留冲突检查。',
+ figure:['销售记录','20 万','客户邮件','12 万','待确认','预算  /  两处记录'],
+ rules:{S0:'初步接触或证据不足',S1:'明确痛点或需求',S2:'同意演示或试用',S3:'有明确预算或报价磋商',S4:'进入内部审批',S5:'明确已签约或已下单'}
 }
-  </div>
+function analyze(turns){
+ const fields=['客户','需求','场景','预算','决策人','影响人','时间','风险','下一步']
+ const found=new Map(),amounts=new Map(),stages=new Map()
+ let unresolved=false
+ for(const [i,t] of turns.entries()){
+  for(const [j,line] of t.split('\n').entries()){
+   const ref='第 '+(i+1)+' 轮 · L'+(j+1)
+   for(const part of line.split(/[。；;！!，,？?]/)){
+    const raw=part.trim()
+    if(!raw)continue
+    const save=(k,v)=>{
+     if(k==='客户'&&found.has(k)&&found.get(k).value!==v)throw Error('检测到不同客户。请结束当前任务，再新建商机。')
+     found.set(k,{value:v,raw,ref})
+    }
+    const named=raw.match(/^(?:确认)?(客户名称|公司|客户|需求|痛点|应用场景|场景|决策人|影响人|时间|风险|下一步行动|下一步)\s*(?:[:：]|为|是)\s*(.+)$/)
+    if(named){
+     const key=({'客户名称':'客户','公司':'客户','痛点':'需求','应用场景':'场景','下一步行动':'下一步'})[named[1]]||named[1]
+     if(!/^(?:未知|不详|未确认|不确定|待定|待确认|无|暂无)$/.test(named[2]))save(key,named[2])
+     else found.delete(key)
+    }else if(/希望|需要|耗时|太慢|效率低|痛点/.test(raw)&&!/无需|不需要|不希望|没有需求/.test(raw))save('需求',raw)
+    if(!named&&/下次|下一步|跟进安排/.test(raw))save('下一步',raw)
+    if(!named&&/风险|延期|卡点/.test(raw))save('风险',raw)
+    if(!named&&/明天|下周|周[一二三四五六日]|月\d+日/.test(raw))save('时间',raw)
+    if(/预算/.test(raw)){
+     if(/暂未|没有|不确定|还没|未定|待定|待确认|未确认|尚未|暂无|取消|不是|可能|预计|上限|不超过|约|至少|大概|左右|上下|至多|以下|以上|到|[0-9]-[0-9]|[~～至]|美元|美金/.test(raw)){
+      unresolved=true;save('预算',raw)
+     }else{
+      const nums=[...raw.matchAll(/(\d+(?:\.\d+)?)\s*(万元|万|元)/g)]
+      if(!nums.length){unresolved=true;save('预算',raw)}
+      if(/^(?:客户)?确认预算(?:为|是|[:：])/.test(raw)&&nums.length===1){amounts.clear();unresolved=false}
+      for(const m of nums){
+       const n=Math.round(Number(m[1])*(m[2]==='元'?1:10000)*100)
+       if(!Number.isSafeInteger(n)||n<=0){unresolved=true;continue}
+       amounts.set(n,{raw,ref,value:m[0]})
+      }
+     }
+    }
+    const flag=(s)=>stages.set(s,{raw,ref})
+    if(/尚未|未签|没签|未下单|未能签约|没下单|取消订单|撤单|退单|解约|未成交/.test(raw))stages.delete(5)
+    if(/审批未通过|审批被拒|撤回审批|未提交审批/.test(raw))stages.delete(4)
+    if(/未|没|不|拒绝|取消|待|拟|计划|可能|有望|意向|争取|意向书|草案|待定|预计|准备|如果|希望|打算|能否|是否|争取|下一步|假设/.test(raw))continue
+    if(/已签约|已完成签约|已下单|合同已签署|已签订合同/.test(raw))flag(5)
+    if(/已提交.{0,6}审批|进入.{0,6}审批|审批中|审批通过/.test(raw))flag(4)
+    if(/已报价|要求报价|商讨条款|议价中/.test(raw))flag(3)
+    if(/同意.{0,5}(演示|试用)|已安排演示|已开始试用/.test(raw))flag(2)
+   }
+  }
+ }
+ if(found.has('需求'))stages.set(1,found.get('需求'))
+ const conflict=amounts.size>1
+ if(amounts.size===1&&!unresolved){const a=amounts.values().next().value;found.set('预算',a);stages.set(3,a)}
+ const items=fields.map(title=>{
+  const f=found.get(title)
+  if(title==='预算'&&(conflict||unresolved)){
+   const list=[...amounts.values(),...(f?[f]:[])]
+   return {title,state:conflict?'冲突':'待核',value:conflict?'多个金额，待确认':'请核实预算口径',ref:list.map(x=>x.ref).join(' / '),raw:list.map(x=>x.raw).join(' ｜ '),detail:'请以客户确认为准，再追加确认记录。',fix:'确认预算为'}
+  }
+  return f?{title,state:'有记录',...f,detail:'摘自提交的纪要，需对照原话。',fix:title+'：'+f.value}:{title,state:'待核',value:'尚缺记录',ref:'—',raw:'',detail:'补充前请向客户核实。',fix:title+'：'}
+ })
+ const stage=Math.max(0,...stages.keys()), evidence=stages.get(stage)
+ items.splice(7,0,{title:'商机阶段',state:'推断',value:'S'+stage+' · '+crm.rules['S'+stage],ref:evidence?.ref||'—',raw:evidence?.raw||'',detail:'采用证据支持的最高阶段。人工复核后再录入。'})
+ const missing=items.filter(x=>x.state==='待核'||x.state==='冲突').map(x=>x.title)
+ const next=conflict?'预算有多个版本。请向客户确认最终金额，并注明币种。':missing.length?'下次沟通请确认'+missing.slice(0,3).join('、')+'。可直接补充原话。':'逐项核对原文和阶段，再导出交接。'
+ return {items,headline:'S'+stage+' · '+crm.rules['S'+stage]+'，'+missing.length+' 项待确认',next}
+}
 
-  <h3>右侧结构化草稿（实际界面呈现）</h3>
-  <div class="grid g2">
-    <div class="card">
-      <h4>商机信息 <span class="pill g">CONF. 92%</span></h4>
-      <table style="margin-top:8px">
-        <tbody>
-          <tr><td>客户</td><td class="ok">星海科技</td></tr>
-          <tr><td>商机阶段</td><td class="ok">S3 商务评估</td></tr>
-          <tr><td>预算</td><td class="ok">800万元</td></tr>
-          <tr><td>决策人</td><td class="warn">张志强（待确认）⚠️</td></tr>
-          <tr><td>采购时间</td><td class="ok">Q4</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card">
-      <h4>下一步行动 <span class="pill a">3项</span></h4>
-      <p>1. 补充高可用/多租户方案 · 刘洋 · 待确认</p>
-      <p>2. 跟进张志强决策确认 · 张伟 · 下周</p>
-      <p>3. 约定 POC 启动时间 · 张伟 · 待确认</p>
-      <p style="margin-top:10px;color:var(--amber)">⚠️ 发现 1 项待确认（决策人权限）</p>
-    </div>
-  </div>
-  <p class="note">说明：事实项均带原话依据；「感觉满意」被正确归为推断；预算未批复、POC 时间缺失被标为未确认/待确认。</p>
-</section>
 
-<!-- 8. UNCERTAIN -->
-<section id="uncertain">
-  <h2><span class="n">08</span>无法判断与人工复核场景</h2>
-  <p class="lead">当图片模糊、内容被遮挡、信息不足或规则未覆盖时，Agent 明确输出「无法判断」或「建议人工复核」。</p>
-  <div class="grid g2">
-    <div class="card"><span class="pill r">图片模糊</span><h4 style="margin-top:8px">无法识别</h4><p>输出：「图片分辨率不足/关键信息被遮挡，无法提取客户名与预算，建议人工复核或重新上传清晰版本。」</p></div>
-    <div class="card"><span class="pill a">信息缺失</span><h4 style="margin-top:8px">标记未确认</h4><p>预算/决策人/时间未在原文出现 → 字段值置「待确认」+ ⚠️，不依常识补全。</p></div>
-    <div class="card"><span class="pill a">前后矛盾</span><h4 style="margin-top:8px">同时保留</span><p>客户两次表述预算不同 → 两种说法都保留并标记为风险，不自行取舍。</p></div>
-    <div class="card"><span class="pill b">规则未覆盖</span><h4 style="margin-top:8px">人工复核</span><p>阶段无法明确判定或跨阶段特征共存 → 输出「阶段待人工复核」并列出已满足/未满足条件。</p></div>
-  </div>
-  <div class="callout r"><p><strong>事实与推断分离</strong>：所有「可能/应该/感觉/挺感兴趣」类表述一律进入 <code>unconfirmed</code> 列表，绝不写入确定结论字段。</p></div>
-</section>
+const apps = {'crm-lead-agent':[crm,analyze]}
+function run(data){
+ const {project,task,turns}=data||{}
+ if(!Object.hasOwn(apps,project)||typeof task!=='string'||!/^[\w-]{1,64}$/.test(task))throw Error('项目或任务标识无效')
+ if(!Array.isArray(turns)||!turns.length||turns.length>20||turns.some(x=>typeof x!=='string'||!x.trim()))throw Error('每次任务请提交 1 至 20 轮非空文本')
+ const all=turns.join('\n')
+ if(all.length>20000||all.split('\n').length>200||all.split('\n').some(x=>x.length>2000))throw Error('任务上限为 2 万字符、200 行，单行最多 2000 字符')
+ return {task,project,revision:turns.length,...apps[project][1](turns)}
+}
+function api(path,method,body){
+ if(path==='/api/health')return [200,{version:1,projects:Object.keys(apps)}]
+ if(path==='/api/capabilities')return [200,Object.values(apps).map(([a])=>a)]
+ if(path!=='/api/review')return [404,{error:'接口不存在'}]
+ if(method!=='POST')return [405,{error:'请用 POST 提交任务'}]
+ if(body.length>100000)return [413,{error:'请求体过大'}]
+ try{return [200,run(JSON.parse(body))]}catch(e){return [422,{error:e instanceof SyntaxError?'JSON 格式无效':e.message}]}
+}
 
-<!-- 9. CHECKLIST -->
-<section id="checklist">
-  <h2><span class="n">09</span>最终提交清单</h2>
-  <p class="lead">对照题目「合格提交标准」逐项核对。</p>
-  <ul class="chk">
-    <li><span class="box">✓</span><div><strong>可现场访问的 Agent 入口</strong> — Sales Copilot Web App，<code>localhost:3000</code> / 可部署 Vercel 获公网链接</div></li>
-    <li><span class="box">✓</span><div><strong>简明使用说明</strong> — 见 02 节，粘贴文本或上传附件即可</div></li>
-    <li><span class="box">✓</span><div><strong>支持的输入类型说明</strong> — 文本/图片/PDF/表格/音频/URL，见 03 节</div></li>
-    <li><span class="box">✓</span><div><strong>规则与资料如何被 Agent 使用</strong> — Dify Prompt 注入 S0–S5 + 5 条规则，前端正则提取器落地，见 04 节</div></li>
-    <li><span class="box">✓</span><div><strong>完整输出字段说明</strong> — 10 项 CRM 字段全覆盖，见 05 节</div></li>
-    <li><span class="box">✓</span><div><strong>至少 1 组自测输入及输出</strong> — 星海科技拜访记录样例，见 07 节</div></li>
-    <li><span class="box">✓</span><div><strong>无法判断与人工复核处理说明</strong> — 见 08 节</div></li>
-  </ul>
-</section>
-
-</div>
-</body>
-</html>
+const $=id=>document.getElementById(id)
+const el=(tag,txt='',cls='')=>{const n=document.createElement(tag);n.textContent=txt;n.className=cls;return n}
+const btn=(label,fn,cls)=>{const b=el('button',label,cls);b.onclick=fn;return b}
+const cfg=apps[project][0],draft=$('draft')
+let historyLog=[],view=-1,editing=-1,busy=null,task=crypto.randomUUID(),fileSeq=0
+const modal=document.querySelector('dialog')
+function ask(title,body,buttons){
+ $('dt').textContent=title;$('desc').textContent=body
+ $('actions').replaceChildren(...buttons.map(([t,fn,c])=>btn(t,()=>{modal.close();fn()},c)),btn('返回',()=>modal.close()))
+ modal.showModal()
+}
+const note=t=>$('status').textContent=t
+function draw(){
+ const [a,b,c,d,e,f]=cfg.figure
+ $('figure').innerHTML='<svg viewBox="0 0 390 270" role="img" aria-label="示例 '+f+'"><defs><pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="currentColor" opacity=".17"/></pattern></defs><rect width="390" height="270" fill="url(#grid)"/><circle cx="201" cy="137" r="119" fill="var(--soft)" opacity=".7"/><g transform="rotate(-6 188 130)"><rect x="55" y="32" width="201" height="190" rx="10" stroke="currentColor" fill="white"/><path d="M74 59h14m-7 -7v14M74 81h161M74 163h161M74 182h110M74 197h86" stroke="currentColor" opacity=".42"/><text x="101" y="64" font-size="12" fill="currentColor">'+f+'</text><text x="74" y="107" font-size="13">'+a+'</text><text x="74" y="144" font-size="31" font-weight="600">'+b+'</text></g><path d="M178 132 Q217 132 217 162" fill="none" stroke="currentColor" stroke-dasharray="3 3"/><rect x="195" y="115" width="166" height="119" rx="13" fill="currentColor"/><g fill="white"><text x="212" y="140" font-size="13">'+c+'</text><text x="212" y="177" font-size="32" font-weight="600">'+d+'</text><text x="212" y="214" font-size="15">'+e+'</text><path d="M331 138l4 4 9-10" fill="none" stroke="white" stroke-width="2"/></g><text x="304" y="58" fill="currentColor" font-size="12">示例</text></svg>'
+ cfg.stats.forEach(([n,t])=>{const v=el('div',t);v.prepend(el('strong',n));$('stats').append(v)})
+ Object.entries(cfg.rules).forEach(([k,v])=>$('rules').append(el('b',k),el('span',v)))
+ $('example').textContent=cfg.samples[0][1]
+ cfg.samples.forEach(([t,v])=>$('samples').append(btn(t+' ↗',()=>fill(v))))
+}
+function fill(s){
+ if(busy)return
+ const put=()=>{draft.value=s;draft.oninput();draft.focus();note('')}
+ if(draft.value.trim()&&draft.value!==s)ask('替换当前输入？','尚未提交的文本将被替换。',[['替换',put,'primary']]);else put()
+}
+draft.oninput=()=>{$('clear').hidden=!draft.value;draft.style.height='auto';draft.style.height=Math.min(330,draft.scrollHeight+3)+'px'}
+function mode(){
+ $('reset').hidden=editing<0
+ $('label').textContent=editing>=0?'修订第 '+(editing+1)+' 轮的原始输入':historyLog.length?'继续补充 · 基于最新版本 V'+historyLog.length:'提交材料'
+ $('send').textContent=busy?'停止':editing>=0?'重算 ↑':(historyLog.length?cfg.later:cfg.submit)+' ↑'
+ for(const k of ['attach','reset','clear','local','help'])$(k).disabled=!!busy
+ draft.disabled=!!busy
+}
+function render(){
+ const exists=historyLog.length>0
+ $('hero').hidden=$('samples').hidden=exists
+ $('session').hidden=!exists
+ mode()
+ $('output').replaceChildren();$('versions').replaceChildren()
+ if(!exists)return
+ $('ref').textContent='#'+task.slice(0,6)
+ historyLog.forEach((h,i)=>$('versions').append(btn('V'+(i+1),()=>{view=i;render()},i===view?'active':'')))
+ const h=historyLog[view],out=$('output')
+ out.append(el('small',h.where+' · '+(view===historyLog.length-1?'当前版本':'历史版本 · 新补充将接在最新版后')))
+ h.turns.forEach((t,i)=>{
+  const block=el('details');block.append(el('summary','第 '+(i+1)+' 轮　'+t.slice(0,45)+(t.length>45?'…':'')),el('pre',t))
+  if(view===historyLog.length-1)block.append(btn('修订这轮输入',()=>{if(busy)return;const go=()=>{editing=i;draft.value='';fill(t);mode()};if(draft.value)ask('开始修订？','将替换尚未提交的输入。',[['继续',go]]);else go()}))
+  out.append(block)
+ })
+ out.append(el('h2',h.result.headline))
+ for(const row of h.result.items){
+  const block=el('details'),title=el('summary','','entry')
+  title.append(el('span',row.state,'tag'+(['待核','差异','冲突'].includes(row.state)?' warn':'')),el('b',row.title),el('span',row.value,'value'))
+  block.append(title,el('p',row.detail))
+  if(row.raw)block.append(el('blockquote',row.ref+'\n'+row.raw))
+  if(row.fix&&view===historyLog.length-1)block.append(btn('补充到输入框',()=>{if(editing>=0)note('请先完成或取消修订');else fill(row.fix)}))
+  out.append(block)
+ }
+ out.append(el('p',h.result.next,'next'))
+ draft.placeholder='追加材料，或展开上方条目查看原文并修订…'
+}
+function stop(){
+ if(busy){busy.abort();busy=null;mode();note('已停止，本轮未保存。')}
+}
+async function send(){
+ if(busy){stop();return}
+ if(historyLog.length>=40){note("已到 40 个版本上限，请先导出并结束任务。");return}
+ if(!draft.value.trim()){note('请先输入材料，或选择一条示例。');draft.focus();return}
+ const turns=[...(historyLog.at(-1)?.turns||[])]
+ if(editing>=0)turns[editing]=draft.value;else turns.push(draft.value)
+ const payload={project,task,turns}
+ const controller=busy=new AbortController()
+ mode();note('正在核对材料…')
+ const timer=setTimeout(()=>controller.abort(),12000)
+ try{
+  const local=$('local').checked
+  let result
+  if(local)result=run(payload)
+  else{
+   const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal})
+   result=await r.json()
+   if(!r.ok)throw Error(result.error||'接口暂不可用')
+   if(result.task!==task||result.project!==project||result.revision!==turns.length||!Array.isArray(result.items))throw Error('响应与当前任务不一致，请重试')
+  }
+  if(busy!==controller)return
+  historyLog.push({version:historyLog.length+1,turns,result,where:local?'本机计算':'接口计算'})
+  view=historyLog.length-1;editing=-1;draft.value='';draft.oninput();note('');render()
+  $('session').scrollIntoView()
+ }catch(e){if(busy===controller)note(controller.signal.aborted?'请求超时，输入已保留。可重试或改用本机处理。':e instanceof TypeError||e instanceof SyntaxError?'服务不可用。请重试或勾选本机处理。':e.message)}
+ finally{clearTimeout(timer);if(controller===busy){busy=null;mode()}}
+}
+function download(csv=false){
+ const h=historyLog[view]
+ if(!h)return
+ const quote=x=>{let v=String(x??'');if(/^\s*[=+@-]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}
+ const data=csv?'\uFEFF'+[['项目','状态','结果','说明','位置','材料'],...h.result.items.map(x=>[x.title,x.state,x.value,x.detail,x.ref,x.raw])].map(line=>line.map(quote).join(',')).join('\r\n'):JSON.stringify({task,project,history:historyLog},null,2)
+ const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type:csv?'text/csv':'application/json'}));a.download=project+'-'+task.slice(0,6)+(csv?'-v'+(view+1)+'.csv':'.json');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function end(){
+ stop();fileSeq++;task=crypto.randomUUID();historyLog=[];editing=view=-1;draft.value='';draft.placeholder=cfg.prompt;draft.oninput();$('local').checked=true;$('ref').textContent='';render();note('已清空本次任务。');window.scrollTo(0,0)
+}
+$('send').onclick=send
+$('clear').onclick=()=>{draft.value='';draft.oninput();note('')}
+$('reset').onclick=()=>{editing=-1;$('clear').click();mode()}
+$('leave').onclick=()=>{stop();ask('结束并清空任务？','当前页面的所有版本和未提交内容将被清除。导出仅包含已提交的材料。',[['导出全部并退出',()=>{download();end()},'primary'],['直接清空',end]])}
+$('export').onclick=()=>ask('导出核对记录','文件包含原文，请妥善保管。',[['当前版本 CSV',()=>download(true)],['全部版本 JSON',()=>download()]])
+$('local').onchange=()=>note($('local').checked?'仅在本机计算。':'提交后会将所有轮次的原文发往本站接口。请先脱敏。')
+$('help').onclick=()=>ask('输入格式',cfg.how,[['查看全部规则',()=>$('guide').scrollIntoView()]])
+$('attach').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file)return
+ if(file.size>80000||!/\.(txt|csv|tsv|md)$/i.test(file.name))return note('请选择不超过 80 KB 的纯文本文件。')
+ const seq=++fileSeq
+ try{const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+ if(seq===fileSeq){if(text.length>20000||!text.trim())note('文件为空或超过 2 万字符。');else fill(text)}}
+ catch{note('请将文件另存为 UTF-8 文本。')}
+}
+draft.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}}
+window.onbeforeunload=e=>{if(historyLog.length||draft.value.trim()){e.preventDefault();e.returnValue=true}}
+draw();mode()
+</script></html>
