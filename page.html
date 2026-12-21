@@ -3,14 +3,30 @@
 <header><nav><a id="brand" href="#" aria-label="首页"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="10" fill="var(--ink)"/><path d="M7 12 16 7 25 12 16 17Z M7 17 16 22 25 17 M7 22 16 27 25 22" stroke="white" stroke-width="1.8" stroke-linejoin="round"/></svg>APPNAME</a>
 <a href="#story">需求与验证</a><a href="#guide" id="guideBtn">使用范围</a><a href="https://github.com/goodmore/APPID" target="_blank" rel="noopener">GitHub ↗</a><a id="other" href="OTHERURL">OTHERLABEL ↗</a></nav></header>
 <main>
-<section id="hero"><div><div class="eyebrow"><i></i> APPLABEL　/　Dify 工作流 · 多模态输入</div><h1>QUESTION<br><em>EMPHASIS</em></h1><p>APPINTRO</p></div><div id="figure" aria-label="示例数据"></div></section>
+<section id="hero"><div><div class="eyebrow"><i></i> APPLABEL　/　商机 Agent · 多模态输入</div><h1>QUESTION<br><em>EMPHASIS</em></h1><p>APPINTRO</p></div><div id="figure" aria-label="示例数据"></div></section>
+<section id="desk" class="desk" aria-label="商机 Agent 工作台">
+<aside id="agent" class="agent" aria-label="Agent 侧边栏">
+<div class="aghead"><span class="agavatar" aria-hidden="true">◆</span><div class="agid"><b>商机 Agent</b><small id="agState">待命</small></div><span class="agdot" id="agDot" aria-hidden="true"></span></div>
+<p class="agmsg" id="agMsg">把拜访纪要、语音或截图交给右侧。每一步工具调用和字段去向，我会记在这里。</p>
+<div class="agsec"><div class="agsechead"><h4>工具调用</h4><span id="agTools">待命</span></div><ol id="tools" class="tools"></ol></div>
+<div class="agsec"><div class="agsechead"><h4>字段流转</h4><span id="agFields">待抽取</span></div><div id="fields" class="fields"></div></div>
+<div class="agsec"><div class="agsechead"><h4>接口</h4><span id="agApi">检测中</span></div><div id="apis" class="apis"></div></div>
+</aside>
+<div id="bench" class="bench">
 <section id="session" hidden><div class="row"><b>APPLABEL</b><span class="muted" id="ref"></span><div class="spacer"></div><button id="export">导出</button><button id="leave">结束任务</button></div><div id="versions"></div><div id="output"></div><div id="bot" class="im" hidden></div></section>
-<section id="box"><div class="row boxtop"><label for="draft" id="label">提交材料</label><span class="srcs"><span>文本</span><span>表格</span><span>🎤 语音</span><span>图片</span></span></div><div id="media" hidden></div><textarea id="draft" maxlength="20000" rows="3" placeholder="PROMPT"></textarea><div class="row">
-<input id="file" type="file" accept=".txt,.md,.csv,.tsv" hidden><button id="attach" title="导入 UTF-8 文本"><span>＋</span> 文本</button><input id="voiceFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.amr" hidden><button id="voice" title="导入飞书语音或音频文件"><span>🎤</span> 语音</button><input id="imgFile" type="file" accept="image/*" hidden><button id="img" title="导入图片或表格截图"><span>▧</span> 图片</button><button id="help">格式说明</button><div class="spacer"></div><button id="reset" hidden>取消编辑</button><button id="clear" hidden>清空</button><button id="send" class="primary">SUBMIT ↑</button></div>
-<div id="flowbox"><div class="row flowhead"><b>Dify 工作流</b><span class="muted">文本 · 图片 · 语音 → 多模态解析 → 分支 → 规则节点 → 卡片与追问</span><div class="spacer"></div><span id="flowState">待命</span></div><svg id="flow" viewBox="0 0 940 94" role="img" aria-label="处理流程：输入、多模态解析、Dify 工作流、规则节点、生成式 UI、出口"></svg></div></section>
+<section id="box"><div class="row boxtop"><label for="draft" id="label">提交材料</label><span class="srcs"><span>文本</span><span>表格</span><span>语音</span><span>图片</span></span></div><div id="media" hidden></div><textarea id="draft" maxlength="20000" rows="3" placeholder="PROMPT"></textarea><div class="row toolrow">
+<input id="file" type="file" accept=".txt,.md,.csv,.tsv" hidden><input id="voiceFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.amr" hidden><input id="imgFile" type="file" accept="image/*" hidden><button id="help">格式说明</button><div class="spacer"></div><button id="reset" hidden>取消编辑</button><button id="clear" hidden>清空</button><button id="send" class="primary">SUBMIT ↑</button></div>
+<div id="mm"><div class="row mmhead"><b>多模态通道</b><span class="muted">语音 → 转写 · 图片 → OCR · 文件 → 文本；未配置 API 时用文本补齐</span></div><div class="mmgrid">
+<button class="mmcard" id="mmVoice" type="button" title="选择音频文件"><span class="mmic">🎤</span><span class="mmtxt"><b>语音</b><small>m4a · mp3 · wav</small></span><em id="mmVoiceSt">未附加</em></button>
+<button class="mmcard" id="mmImg" type="button" title="选择图片或表格截图"><span class="mmic">▧</span><span class="mmtxt"><b>图片 / 表格</b><small>png · jpg</small></span><em id="mmImgSt">未附加</em></button>
+<button class="mmcard" id="mmFile" type="button" title="导入 UTF-8 文本文件"><span class="mmic">＋</span><span class="mmtxt"><b>文本文件</b><small>txt · md · csv · tsv</small></span><em id="mmFileSt">未附加</em></button>
+<button class="mmcard accent" id="mmSample" type="button" title="载入示例语音"><span class="mmic">▶</span><span class="mmtxt"><b>示例语音</b><small>0:11 本地合成</small></span><em>一键体验</em></button>
+</div></div></section>
 <div id="status" role="status"></div>
 <div id="privacy"><span>仅使用你提供的材料，请先脱敏</span><label><input type="checkbox" id="local" checked> 仅在本机处理</label></div>
 <div id="samples"><span>试试示例</span></div>
+</div>
+</section>
 <section id="story"><div class="eyebrow">01　/　需求与验证</div><h2>为什么做这个工具？</h2><p>WHY</p><div id="stats"></div><h3>处理路径</h3><p>METHOD</p><h3>这些数字还不能回答什么？</h3><p>LIMIT</p></section>
 <section id="guide"><div class="eyebrow">02　/　使用范围</div><h2>可以交给它什么？</h2><p>SCOPE</p><h3>输入约定</h3><p>HOW</p><p>支持导入 UTF-8 的 TXT、MD、CSV、TSV 纯文本，单文件最多 80 KB。每个任务最多 20 轮、40 个版本、200 行、2 万字符，单行最多 2000 字符。</p>
 <details><summary>查看规则与示例</summary><div id="rules"></div><pre id="example"></pre></details>

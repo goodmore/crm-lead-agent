@@ -16,7 +16,7 @@
 <p align="center">
   <img alt="Node ≥ 22" src="https://img.shields.io/badge/node-%E2%89%A522-4545a2?style=flat-square">
   <img alt="0 dependencies" src="https://img.shields.io/badge/dependencies-0-4545a2?style=flat-square">
-  <img alt="17 tests passed" src="https://img.shields.io/badge/tests-17%20passed-4545a2?style=flat-square">
+  <img alt="18 tests passed" src="https://img.shields.io/badge/tests-18%20passed-4545a2?style=flat-square">
   <a href="LICENSE"><img alt="License: MITNC-1.0 (No Claude)" src="https://img.shields.io/badge/license-MITNC--1.0%20(NO%20CLAUDE)-8b1e1e?style=flat-square"></a>
 </p>
 
@@ -83,7 +83,7 @@
 > 客户：星河科技。需求：缩短客服响应时间。销售记录预算20万元。客户邮件写预算12万元。尚未签约。
 
 <p align="center">
-  <img src="assets/screenshot.png" width="720" alt="整理结果：10 张字段卡片与右侧三段证据强度条，V2 预算 12 万元、阶段 S3">
+  <img src="assets/screenshot.png" width="720" alt="商机 Agent 工作台：左侧工具调用与字段流转，右侧 10 张字段卡片与追问气泡">
 </p>
 
 | 轮次 | 新材料 | 草稿变化 |
@@ -107,7 +107,7 @@ flowchart LR
     class C focus
 ```
 
-这条流水线在页面上就是输入框下方那条 **Dify 工作流**：输入 → 多模态解析 → Dify 工作流 → 规则节点 → 生成式 UI → 出口。提交时六个节点依次点亮、数据包沿连线推进（约 0.9 秒），右侧状态从「待命」走到「已完成 · 本机规则」。
+在页面上，这条流水线由左侧的 **Agent 侧边栏** 来记录：每次提交会逐条写下实际发生的工具调用与字段去向，右侧只负责交互与结果（见下一节）。
 
 原型用 **Dify 工作流**串起整条链路：飞书消息进来后先做语音转写 / 图片 OCR，再经变量传递、条件分支与 Function Calling 走到确定性节点；这一公开版本把同一套判断放在本地规则里执行（浏览器与服务端共用 [`crm.mjs`](crm.mjs)），不连接 Dify、飞书或任何语音服务。区别只在「谁来算」，字段与阶段的规则口径是同一份：
 
@@ -116,21 +116,40 @@ flowchart LR
 - 阶段按证据取**当前支持的最高一级**，碰到「未 / 没 / 拟 / 计划 / 意向 / 审批中」等措辞就不往上判；阶段行永远标「推断」，并附触发它的那一句。
 - 同一个任务里出现两个不同的显式客户名会直接拒绝（「检测到不同客户」）。
 
+## Agent 侧边栏：工具调用与字段流转
+
+左边是商机 Agent 的侧栏，右边只负责交互与结果。每次提交，侧栏按真实发生顺序记下工具调用，并画出字段去向——不是把后台流程图贴出来，而是告诉你「这一步调了什么、得到了什么」。
+
+| 工具名 | 何时出现 | 输出示例 |
+| --- | --- | --- |
+| `read_message` | 每次 | 🎤 语音 0:11 · 第 1 轮 · 48 字符 |
+| `transcribe_audio` | 语音输入 | 未配置 ASR · 使用手动转写（虚线跳过） |
+| `ocr_image` | 图片输入 | 未配置 OCR · 手填图中文字（虚线跳过） |
+| `extract_fields` | 每次 | 10 项 · 2 项有记录 |
+| `check_budget` | 每次 | 冲突 · 多个金额待确认 |
+| `infer_stage` | 每次 | S1 · 明确痛点或需求 |
+| `render_cards` | 每次 | 10 张卡片 · 7 条追问 |
+
+- 运行中当前工具蓝色脉冲，完成后打勾；没配置的通道显示为虚线跳过，**不会假装调用过**。提交时约 0.9 秒走完，`prefers-reduced-motion` 下直接落到终态。
+- **字段流转**：客户、需求、场景、预算、决策人、影响人、时间、风险、下一步、商机阶段十个 chip，按状态着色（有记录蓝 / 推断紫 / 待核琥珀虚线 / 冲突红）。点 chip 会跳到并展开右侧对应的字段卡片。
+- **接口**：列出 `/api/review`、`/api/transcribe`、`/api/ocr` 的接通状态（默认 1/3 就绪，只有本地规则可用）。
+
 ## 多模态输入与语音导入
 
 <p align="center">
-  <img src="assets/voice.png" width="720" alt="示例语音：波形、时长 0:11、播放按钮，以及已填入的转写稿">
+  <img src="assets/voice.png" width="720" alt="多模态通道与示例语音：波形、时长 0:11、播放按钮，以及已填入的转写稿">
 </p>
 
-输入区对应原型里飞书消息的三种形态，公开版各保留了最关键的交互：
+输入区把多模态摊开成四条通道卡：
 
-| 入口 | 做什么 | 公开版边界 |
+| 通道 | 页面里发生什么 | 公开版边界 |
 | --- | --- | --- |
-| 文本 / 表格 | 粘贴纪要或导入 UTF-8 文本（TXT / MD / CSV / TSV） | 直接进规则节点 |
-| 🎤 语音 | 选音频文件（m4a / mp3 / wav / aac），或点「示例语音」：解码出**真实波形与时长**，可以试听、暂停；转写稿可编辑 | 不调用 ASR / 飞书语音。示例语音是本地合成的 11 秒录音，转写稿已备好；自己的音频请把转写贴进下方再整理 |
-| ▧ 图片 | 选图片或表格截图，显示缩略图 | 不跑 OCR，请把图中文字贴进来 |
+| 🎤 语音 | 选音频（m4a / mp3 / wav / aac）或「示例语音」：解码出**真实波形与时长**，可播放、暂停；转写稿贴进文本框 | 不调用 ASR。示例语音是本地合成的 0:11 录音；自己的音频请把转写贴进来。服务端配置 `DV_ASR_URL` 后走 `POST /api/transcribe` |
+| ▧ 图片 / 表格 | 选图片或表格截图，显示缩略图；图中文字贴进文本框 | 不跑 OCR；配置 `DV_OCR_URL` 后走 `POST /api/ocr` |
+| ＋ 文本文件 | 导入 UTF-8 的 TXT / MD / CSV / TSV（≤ 80 KB） | 直接进入规则节点 |
+| ▶ 示例语音 | 0:11 合成录音 + 转写稿一键载入，用来看整条链路 | 仅演示 |
 
-这一轮若来自语音或图片，提交后轮次摘要会带上「🎤 语音 0:11 ·」或「▧ 图片 ·」的来源标记；发给接口的 turns 仍只含纯文本，合约不变。
+这一轮若来自语音或图片，轮次摘要与飞书气泡会带「🎤 语音 0:11 ·」或「▧ 图片 ·」的来源标记；交给接口的 turns 仍只含纯文本，合约不变。
 
 ## 生成式 UI 卡片与主动追问
 
@@ -171,7 +190,7 @@ flowchart LR
 ```sh
 git clone https://github.com/goodmore/crm-lead-agent.git
 cd crm-lead-agent
-npm test        # 17 项测试全部通过
+npm test        # 18 项测试全部通过
 npm start       # 构建并启动
 # 打开 http://127.0.0.1:3000/
 ```
@@ -185,6 +204,11 @@ npm start       # 构建并启动
 | `GET /api/health` | 服务版本和支持的项目 |
 | `GET /api/capabilities` | 输入约定、规则、样例和边界 |
 | `POST /api/review` | 用同一个任务标识与全部轮次计算当前结果 |
+| `GET /api/features` | 多模态端口状态：`providers.{review, transcribe, ocr}` |
+| `POST /api/transcribe` | 语音转写端口：`{audio(≤2MB base64), mime}` → `{text}`；需 `DV_ASR_URL`（可选 `DV_ASR_KEY`） |
+| `POST /api/ocr` | 图片识别端口：`{image(≤2MB base64), mime}` → `{text}`；需 `DV_OCR_URL`（可选 `DV_OCR_KEY`） |
+
+转写与 OCR 端口转发到任意接收 JSON、返回 `{"text":"…"}` 的服务（自建 Whisper、PaddleOCR 或云厂商网关都行）；没配置时页面不会静默假装识别，而是明确提示改用手动文本，返回 503。
 
 ```sh
 curl -s http://127.0.0.1:3000/api/review \
@@ -213,7 +237,7 @@ crm-lead-agent/
 ├── build.mjs                构建 index.html 与 dist/
 ├── server.mjs               Node 服务
 ├── worker.js                Worker 入口
-├── test.mjs                 测试（17 项）
+├── test.mjs                 测试（18 项）
 ├── assets/                  logo.svg · screenshot.png · voice.png · demo.gif
 └── LICENSE                  MITNC-1.0（MIT + NO CLAUDE）
 ```

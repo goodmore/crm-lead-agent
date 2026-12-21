@@ -220,3 +220,94 @@ dialog::backdrop{background:#0f161eb8;backdrop-filter:blur(3px)}
   #flow .fstream{display:none}
   .eyebrow i{animation:none}
 }
+
+/* ---------- Agent 工作台：左侧栏 + 右侧交互 ---------- */
+#hero{padding-bottom:28px}
+.desk{display:grid;grid-template-columns:298px minmax(0,1fr);gap:22px;align-items:start;padding:4px 0 40px}
+.agent{position:sticky;top:92px;background:var(--sheet);border:2px solid var(--ink);border-radius:18px;box-shadow:var(--shadow);max-height:calc(100vh - 116px);overflow-y:auto}
+.aghead{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:2px solid var(--ink);background:var(--ink);color:#fff}
+.agavatar{flex:none;width:31px;height:31px;border-radius:9px;background:var(--blue);display:grid;place-items:center;font-size:13px;color:#fff}
+.agid{display:flex;flex-direction:column;gap:3px;line-height:1.15}
+.agid b{font-size:14.5px;letter-spacing:.2px}
+.agid small{font:500 10.5px/1.2 var(--mono);color:#9fb3d9}
+.agdot{margin-left:auto;width:9px;height:9px;border-radius:50%;background:#5f7590;box-shadow:0 0 0 3px #ffffff1f}
+.agdot.live{background:#5fe0ba;animation:pulseDot 1s ease-in-out infinite}
+@keyframes pulseDot{50%{opacity:.32}}
+.agmsg{margin:13px 16px 2px;font-size:13px;line-height:1.68;color:var(--ink2)}
+.agsec{padding:12px 15px 15px;border-top:1px dashed var(--line2);margin-top:11px}
+.agsechead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.agsechead h4{margin:0;font:800 12.5px var(--sans);letter-spacing:.3px}
+.agsechead span{font:600 10.5px var(--mono);color:var(--muted);white-space:nowrap}
+.tools{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.tool{display:flex;gap:8px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff}
+.tool .tico{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--mono);background:#eef2f9;color:var(--muted)}
+.tool .tbody{min-width:0;flex:1}
+.tool .trow{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.tool code{font:600 10.5px var(--mono);color:var(--blue)}
+.tool b{font-size:12.5px;font-weight:700}
+.tool p{margin:2px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.tool.idle{opacity:.55;border-style:dashed}
+.tool.idle p{color:var(--dim)}
+.tool.done .tico{background:var(--blue);color:#fff}
+.tool.skip{background:#f7f8fb;border-style:dashed}
+.tool.skip .tico{background:#e6ebf3;color:var(--muted)}
+.tool.running{border-color:var(--blue);background:var(--blue-soft)}
+.tool.running .tico{background:var(--blue);color:#fff;animation:pulseDot .8s infinite}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fchip{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1.5px solid var(--line2);border-radius:8px;background:#fff;padding:6px 8px;box-shadow:none;text-align:left;font:inherit;cursor:pointer}
+.fchip .fname{font:600 11px var(--sans);color:var(--muted);white-space:nowrap}
+.fchip .fval{font:700 10.5px var(--mono);color:var(--ink);max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fchip.有记录{border-color:var(--blue)}
+.fchip.有记录 .fname{color:var(--blue)}
+.fchip.推断{border-color:var(--violet)}
+.fchip.推断 .fname{color:var(--violet)}
+.fchip.待核{border-style:dashed;border-color:#c99a4a}
+.fchip.待核 .fval{color:var(--amber)}
+.fchip.冲突{border-color:var(--red);background:var(--red-soft)}
+.fchip.冲突 .fname,.fchip.冲突 .fval{color:var(--red)}
+.fchip.none{border-style:dashed;opacity:.5;cursor:default}
+.fchip:hover{background:var(--blue-soft)}
+.fchip.none:hover{background:#fff}
+.apis{display:flex;flex-direction:column;gap:6px}
+.api{display:grid;grid-template-columns:8px 1fr auto;grid-template-areas:"dot name state" ". path .";column-gap:7px;row-gap:1px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
+.api i{grid-area:dot;width:7px;height:7px;border-radius:50%;background:#c3ccd8}
+.api.on i{background:var(--green)}
+.api .aname{grid-area:name;font:700 11.5px var(--sans)}
+.api code{grid-area:path;font:500 10px var(--mono);color:var(--dim)}
+.api em{grid-area:state;font:600 10px var(--mono);color:var(--muted);font-style:normal;white-space:nowrap}
+.api.on em{color:var(--green)}
+.api.off{opacity:.72}
+#bench{min-width:0;display:flex;flex-direction:column;gap:0}
+#bench #box{margin-top:0}
+#bench #samples{margin-bottom:0}
+#bench #privacy{padding:8px 2px}
+details.fcard.flash{background:var(--blue-soft);border-radius:10px}
+/* 多模态通道 */
+#mm{margin-top:14px;border-top:2px dashed var(--line2);padding-top:12px}
+.mmhead{gap:10px;margin-bottom:9px}
+.mmhead b{font:700 11.5px/1 var(--mono);border:1.5px solid var(--ink);border-radius:5px;padding:5px 8px;background:#fff;box-shadow:2px 2px 0 var(--ink)}
+.mmhead .muted{font-size:12px}
+.mmgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.mmcard{display:flex;align-items:center;gap:9px;text-align:left;border:1.5px solid var(--ink);border-radius:11px;background:#fff;padding:9px 10px;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.mmcard:hover{background:var(--blue-soft)}
+.mmcard .mmic{flex:none;width:26px;height:26px;border-radius:7px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px}
+.mmcard .mmtxt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.mmcard .mmtxt b{font-size:12.5px}
+.mmcard .mmtxt small{font:500 10px/1.3 var(--mono);color:var(--dim);white-space:nowrap}
+.mmcard em{font:600 9.5px/1.4 var(--mono);font-style:normal;color:var(--muted);align-self:flex-start;white-space:nowrap}
+.mmcard em.on{color:var(--blue)}
+.mmcard.accent{background:var(--blue);color:#fff}
+.mmcard.accent .mmic{background:#fff;color:var(--blue)}
+.mmcard.accent small,.mmcard.accent em{color:#c9d4ff}
+.mmcard.accent:hover{background:#0e38e8}
+@media(max-width:980px){
+ .desk{grid-template-columns:1fr;gap:16px}
+ .agent{position:static;max-height:none;order:2}
+ #bench{order:1}
+}
+@media(max-width:760px){
+ .mmgrid{grid-template-columns:1fr 1fr}
+ .mmhead .muted{display:none}
+ .agmsg{font-size:12.5px}
+ .fields{grid-template-columns:1fr 1fr}
+}

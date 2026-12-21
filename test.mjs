@@ -30,6 +30,16 @@ test('error contract',()=>{
  assert.equal(api('/missing','GET','')[0],404)
  assert.throws(()=>run(make('__proto__',['foo'])))
 })
+test('multimodal ports report status and stay closed without config',async()=>{
+ const f=await worker.fetch(new Request('https://example.org/api/features'))
+ assert.equal(f.status,200)
+ const j=await f.json()
+ assert.equal(j.providers.review,true);assert.equal(j.providers.transcribe,false)
+ const t=await worker.fetch(new Request('https://example.org/api/transcribe',{method:'POST',headers:{'content-type':'application/json'},body:'{"audio":"AA==","mime":"audio/mp4"}'}))
+ assert.equal(t.status,503);assert.match((await t.json()).error,/未配置/)
+ const o=await worker.fetch(new Request('https://example.org/api/ocr',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}))
+ assert.equal(o.status,503)
+})
 if(apps['crm-lead-agent']){
  const check=(...ts)=>run(make('crm-lead-agent',ts))
  const sample=apps['crm-lead-agent'][0].samples[1][1]
