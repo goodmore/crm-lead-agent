@@ -134,9 +134,31 @@ async function useVoiceSample(){
  if(draft.value.trim()&&draft.value!==cfg.samples[1][1])ask('使用示例语音？','当前输入将被示例语音的转写稿替换。',[['替换',go,'primary']]);else go()
 }
 
+function heroFigure(){
+ const hs=[6,10,7,16,22,12,9,18,26,15,8,12,20,28,17,10,13,22,30,19,11,8,15,24,16,9,14,21,13,7,10,17,12,6]
+ const bars=hs.map((h,i)=>'<rect x="'+(18+i*11.7).toFixed(1)+'" y="'+(58-h)+'" width="6" height="'+h+'" rx="3" fill="'+(i<22?'#1d49ff':'#9fb0c6')+'"/>').join('')
+ return '<svg viewBox="0 0 430 320" role="img" aria-label="一条语音转写出的原句与两个预算金额的冲突">'
+  +'<text x="18" y="20" font-family="ui-monospace,Menlo,monospace" font-size="10.5" fill="#54626f" letter-spacing="1">VOICE NOTE　原始转写</text>'
+  +'<text x="416" y="20" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="10.5" fill="#54626f">00:11 / 00:11</text>'
+  +bars
+  +'<path d="M18 70H416" stroke="#8fa0b3" stroke-width="1.2"/>'
+  +'<path d="M287 26V74" stroke="#ff4a25" stroke-width="1.6"/><circle cx="287" cy="26" r="4.5" fill="#ff4a25"/>'
+  +'<g transform="rotate(-2 140 145)"><rect x="20" y="102" width="252" height="96" rx="10" fill="#0f161e"/><rect x="14" y="96" width="252" height="96" rx="10" fill="#fcfdff" stroke="#0f161e" stroke-width="2"/>'
+  +'<text x="30" y="119" font-family="ui-monospace,Menlo,monospace" font-size="10" fill="#54626f">第 1 轮 · 语音 0:11 · L2</text>'
+  +'<text x="30" y="148" font-size="15.5" font-weight="700" fill="#0f161e">客户邮件写预算 12 万元。</text>'
+  +'<text x="30" y="174" font-size="12" font-weight="700" fill="#ff4a25">→ 预算 冲突 · 两个金额</text></g>'
+  +'<g transform="rotate(3 323 223)"><rect x="238" y="170" width="182" height="118" rx="12" fill="#0f161e"/><rect x="232" y="164" width="182" height="118" rx="12" fill="#1d49ff" stroke="#0f161e" stroke-width="2"/>'
+  +'<text x="250" y="190" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#ffffff" opacity=".72">销售记录</text>'
+  +'<text x="250" y="236" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="-1">20 万</text>'
+  +'<text x="250" y="260" font-size="12" fill="#ffffff" opacity=".8">客户邮件 12 万</text></g>'
+  +'<g transform="rotate(-11 338 172)"><circle cx="338" cy="172" r="32" fill="#e7ecf4" stroke="#ff4a25" stroke-width="3"/><circle cx="338" cy="172" r="26" fill="none" stroke="#ff4a25" stroke-width="1.2"/>'
+  +'<text x="338" y="170" text-anchor="middle" font-size="16" font-weight="800" fill="#ff4a25">冲突</text>'
+  +'<text x="338" y="186" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8.5" fill="#ff4a25">待确认</text></g>'
+  +'</svg>'
+}
 function draw(){
  const [a,b,c,d,e,f]=cfg.figure
- $('figure').innerHTML='<svg viewBox="0 0 390 270" role="img" aria-label="示例 '+f+'"><defs><pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="currentColor" opacity=".17"/></pattern></defs><rect width="390" height="270" fill="url(#grid)"/><circle cx="201" cy="137" r="119" fill="var(--soft)" opacity=".7"/><g transform="rotate(-6 188 130)"><rect x="55" y="32" width="201" height="190" rx="10" stroke="currentColor" fill="white"/><path d="M74 59h14m-7 -7v14M74 81h161M74 163h161M74 182h110M74 197h86" stroke="currentColor" opacity=".42"/><text x="101" y="64" font-size="12" fill="currentColor">'+f+'</text><text x="74" y="107" font-size="13">'+a+'</text><text x="74" y="144" font-size="31" font-weight="600">'+b+'</text></g><path d="M178 132 Q217 132 217 162" fill="none" stroke="currentColor" stroke-dasharray="3 3"/><rect x="195" y="115" width="166" height="119" rx="13" fill="currentColor"/><g fill="white"><text x="212" y="140" font-size="13">'+c+'</text><text x="212" y="177" font-size="32" font-weight="600">'+d+'</text><text x="212" y="214" font-size="15">'+e+'</text><path d="M331 138l4 4 9-10" fill="none" stroke="white" stroke-width="2"/></g><text x="304" y="58" fill="currentColor" font-size="12">示例</text></svg>'
+ $('figure').innerHTML=heroFigure()
  cfg.stats.forEach(([n,t])=>{const v=el('div',t);v.prepend(el('strong',n));$('stats').append(v)})
  Object.entries(cfg.rules).forEach(([k,v])=>$('rules').append(el('b',k),el('span',v)))
  $('example').textContent=cfg.samples[0][1]
