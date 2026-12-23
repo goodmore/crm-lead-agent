@@ -1,7 +1,8 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>APPNAME · APPLABEL</title><meta name="description" content="APPINTRO"><style>STYLEHERE</style>
 <header><nav><a id="brand" href="#" aria-label="首页"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="10" fill="var(--ink)"/><path d="M7 12 16 7 25 12 16 17Z M7 17 16 22 25 17 M7 22 16 27 25 22" stroke="white" stroke-width="1.8" stroke-linejoin="round"/></svg>APPNAME</a>
-<a href="#story">需求与验证</a><a href="#guide" id="guideBtn">使用范围</a><a href="https://github.com/goodmore/APPID" target="_blank" rel="noopener">GitHub ↗</a><a id="other" href="OTHERURL">OTHERLABEL ↗</a></nav></header>
+<a href="#story">需求与验证</a><a href="#guide" id="guideBtn">使用范围</a><a href="#cases">案例来源</a><a href="#edge">能力边界</a><a href="https://github.com/goodmore/APPID" target="_blank" rel="noopener">GitHub ↗</a><a id="other" href="OTHERURL">OTHERLABEL ↗</a></nav></header>
+<div id="demoBar" class="demobar" hidden><b>自动演示</b><span id="demoStep"></span><button id="demoStop">停止</button></div>
 <main>
 <section id="hero"><div><div class="eyebrow"><i></i> APPLABEL　/　商机 Agent · 多模态输入</div><h1>QUESTION<br><em>EMPHASIS</em></h1><p>APPINTRO</p></div><div id="figure" aria-label="示例数据"></div></section>
 <section id="desk" class="desk" aria-label="商机 Agent 工作台">
@@ -31,6 +32,8 @@
 <section id="guide"><div class="eyebrow">02　/　使用范围</div><h2>可以交给它什么？</h2><p>SCOPE</p><h3>输入约定</h3><p>HOW</p><p>支持导入 UTF-8 的 TXT、MD、CSV、TSV 纯文本，单文件最多 80 KB。每个任务最多 20 轮、40 个版本、200 行、2 万字符，单行最多 2000 字符。</p>
 <details><summary>查看规则与示例</summary><div id="rules"></div><pre id="example"></pre></details>
 <h3>数据与退出</h3><p>默认在本机计算。取消勾选后，每次会将当前任务的全部文本发往本站接口重新计算，应用不建档。不要上传个人信息、未公开报告或商业机密。可随时停止请求，已经发送的材料无法撤回。结束任务会清空当前页面的记录，已导出的文件仍由你保管。刷新或离开页面后无法恢复进度。</p></section>
+<section id="cases"><div class="eyebrow">03　/　案例来源</div><h2>每个案例，都查得到出处</h2><p>6 个案例分三种来源：试用期脱敏纪要 3 条、改写自中国政府采购网公开公告 2 条、人工构造的对抗样例 1 条。每条都标了出处，点「载入」把原文放进工作台，点「演示它」直接看完整流程。</p><div id="caseGrid" class="casegrid"></div><div class="casefoot"><button id="demoAll" class="primary">▶ 自动演示：3 个案例连播</button><span class="muted" id="demoNote">载入 → 工具调用 → 字段流转 → 卡片，约 12 秒</span></div></section>
+<section id="edge"><div class="eyebrow">04　/　能力边界</div><h2>把限制拿掉，能走到哪一步？</h2><p>公开版是「有约束」的：本机规则、不联网、不调用模型、不写 CRM。下面按 6 个环节列出<b>现在</b>与<b>如果不受限</b>各自能做到什么，再标出即使放开也不该越的线。</p><div id="capGrid" class="capgrid"></div><h3>三条硬边界：不受限也不做</h3><div id="hardLines" class="hardlines"></div><h3>压力测试台：8 条输入，现场跑一遍</h3><p>下面每张卡的「实测」都由页面里的 <code>analyze()</code> 当场算出；「判定」说明这是规则能处理的，还是需要更强解析、现在必须保守挂起的。</p><div id="labGrid" class="labgrid"></div><div id="labSummary" class="labsum"></div></section>
 <footer><a href="OTHERURL">OTHERLABEL ↗</a>APPNAME　 /　 APPLABEL<a href="#">回到顶部 ↑</a></footer>
 </main><dialog><h3 id="dt"></h3><p id="desc"></p><div id="actions"></div></dialog>
 <script>SCRIPTHERE</script></html>
